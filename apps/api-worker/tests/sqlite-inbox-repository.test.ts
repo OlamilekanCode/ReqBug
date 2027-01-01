@@ -315,6 +315,9 @@ describe('SqliteInboxRepository', () => {
         instance: ReqBugInbox,
         state,
       ) => {
+        await instance.repository
+          .create(createInbox('live-ticket-issue'))
+
         const expiredHash =
           await liveTicketHash(
             'e'.repeat(43),
@@ -411,6 +414,9 @@ describe('SqliteInboxRepository', () => {
         instance: ReqBugInbox,
         state,
       ) => {
+        await instance.repository
+          .create(createInbox('live-ticket-consume'))
+
         const ticketHash =
           await liveTicketHash(
             'v'.repeat(43),
@@ -496,6 +502,9 @@ describe('SqliteInboxRepository', () => {
         instance: ReqBugInbox,
         state,
       ) => {
+        await instance.repository
+          .create(createInbox('live-ticket-concurrent'))
+
         const results =
           await Promise.all(
             Array.from(
