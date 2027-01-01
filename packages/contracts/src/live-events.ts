@@ -10,6 +10,18 @@ import {
   SafeApiMessageSchema,
 } from './inbox'
 
+export const LIVE_SUBPROTOCOL = 'reqbug.v1'
+
+export const LIVE_HEARTBEAT_REQUEST = 'ping'
+
+export const LIVE_HEARTBEAT_RESPONSE = 'pong'
+
+export const LIVE_CLOSE_CODES = {
+  unsupportedMessage: 1008,
+  inboxGone: 4410,
+  connectionLimitReached: 4429,
+} as const
+
 export const SessionReadyEventSchema = z
   .object({
     version: z.literal(

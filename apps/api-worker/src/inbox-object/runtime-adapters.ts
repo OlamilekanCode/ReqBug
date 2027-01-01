@@ -1,7 +1,6 @@
 import type {
   Clock,
   ExpiryScheduler,
-  InboxLifecycleNotifier,
   SecureValueGenerator,
 } from '@reqbug/core'
 
@@ -51,11 +50,21 @@ export class PresetSecureValueGenerator
   }
 }
 
+export const EXPIRY_WARNING_LEAD_MS =
+  5 * 60 * 1000
+
+/**
+ * A Durable Object has a single alarm. It first fires shortly before expiry
+ * so connected dashboards can be warned; rescheduling from inside the
+ * warning window then targets the expiry itself.
+ */
 export class DurableObjectExpiryScheduler
   implements ExpiryScheduler {
   constructor(
     private readonly storage:
       DurableObjectStorage,
+
+    private readonly clock: Clock,
   ) {}
 
   async scheduleInboxExpiry({
@@ -64,19 +73,15 @@ export class DurableObjectExpiryScheduler
     readonly inboxId: string
     readonly expiresAtMs: number
   }): Promise<void> {
+    const warningAtMs =
+      expiresAtMs -
+      EXPIRY_WARNING_LEAD_MS
+
     await this.storage.setAlarm(
-      expiresAtMs,
+      this.clock.nowMilliseconds() <
+        warningAtMs
+        ? warningAtMs
+        : expiresAtMs,
     )
-  }
-}
-
-export class NoopInboxLifecycleNotifier
-  implements InboxLifecycleNotifier {
-  async publishInboxCleared(): Promise<void> {
-    // Live WebSocket broadcasting is added later.
-  }
-
-  async terminateInbox(): Promise<void> {
-    // Live WebSocket termination is added later.
   }
 }

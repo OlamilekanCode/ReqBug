@@ -19,6 +19,10 @@ import {
 } from './routes/inboxes.js'
 
 import {
+  registerLiveRoutes,
+} from './routes/live.js'
+
+import {
   registerWebhookRoutes,
 } from './routes/webhooks.js'
 
@@ -38,6 +42,7 @@ app.get('/', (context) => {
 
 registerInboxRoutes(app)
 registerCaptureRoutes(app)
+registerLiveRoutes(app)
 registerWebhookRoutes(app)
 
 export default app

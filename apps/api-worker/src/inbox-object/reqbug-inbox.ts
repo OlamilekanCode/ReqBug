@@ -19,6 +19,10 @@ import {
 } from 'cloudflare:workers'
 
 import {
+  captureError,
+} from '../http/responses.js'
+
+import {
   WebCryptoSecureValueGenerator,
   WebCryptoTokenDigestService,
   sha256Bytes,
@@ -34,8 +38,11 @@ import {
 } from './capture-mappers.js'
 
 import {
+  LiveSessionHub,
+} from './live-session-hub.js'
+
+import {
   DurableObjectExpiryScheduler,
-  NoopInboxLifecycleNotifier,
   PresetSecureValueGenerator,
   SystemClock,
   type PresetCapabilities,
@@ -107,8 +114,8 @@ export class ReqBugInbox
   private readonly expiry:
     DurableObjectExpiryScheduler
 
-  private readonly notifier =
-    new NoopInboxLifecycleNotifier()
+  private readonly liveSessions:
+    LiveSessionHub
 
   constructor(
     ctx: DurableObjectState,
@@ -124,7 +131,11 @@ export class ReqBugInbox
     this.expiry =
       new DurableObjectExpiryScheduler(
         ctx.storage,
+        this.clock,
       )
+
+    this.liveSessions =
+      new LiveSessionHub(ctx)
   }
 
   async initializeInbox(
@@ -223,7 +234,7 @@ export class ReqBugInbox
           expiry:
             this.expiry,
           notifier:
-            this.notifier,
+            this.liveSessions,
         },
         input,
       )
@@ -255,7 +266,7 @@ export class ReqBugInbox
           expiry:
             this.expiry,
           notifier:
-            this.notifier,
+            this.liveSessions,
         },
         input,
       )
@@ -562,6 +573,11 @@ export class ReqBugInbox
       }
     }
 
+    this.publishCapture(
+      persistence.sequence,
+      receivedAtMs,
+    )
+
     return {
       captured: true,
       requestId:
@@ -580,7 +596,7 @@ export class ReqBugInbox
       return
     }
 
-    await expireInbox(
+    const result = await expireInbox(
       {
         clock: this.clock,
         tokenDigests:
@@ -590,18 +606,119 @@ export class ReqBugInbox
         expiry:
           this.expiry,
         notifier:
-          this.notifier,
+          this.liveSessions,
       },
       inbox.inboxId,
     )
+
+    if (
+      !result.expired &&
+      result.reason === 'not-due'
+    ) {
+      this.liveSessions
+        .publishInboxExpiring({
+          expiresAtMs:
+            inbox.expiresAtMs,
+          occurredAtMs:
+            this.clock
+              .nowMilliseconds(),
+        })
+    }
   }
 
-  fetch(): Response {
-    return new Response(
-      'Not Found',
-      {
-        status: 404,
-      },
-    )
+  /**
+   * Accepts live connections forwarded by the Worker route. The one-use
+   * ticket is the only credential; every rejection is deliberately generic.
+   */
+  async fetch(
+    request: Request,
+  ): Promise<Response> {
+    const url = new URL(request.url)
+
+    const inboxId =
+      url.searchParams.get('inboxId')
+
+    const ticket =
+      url.searchParams.get('ticket')
+
+    const consumption =
+      inboxId === null || ticket === null
+        ? null
+        : await this.consumeLiveTicket({
+            inboxId,
+            ticket,
+          })
+
+    const inbox =
+      consumption?.consumed === true
+        ? await this.repository
+            .findCurrent()
+        : null
+
+    if (inbox === null) {
+      return captureError(
+        request.method,
+        404,
+        'NOT_FOUND',
+        'The requested live connection was not found.',
+      )
+    }
+
+    return this.liveSessions.open({
+      inboxId: inbox.inboxId,
+      expiresAtMs:
+        inbox.expiresAtMs,
+      lastSequence:
+        inbox.nextSequence - 1,
+      occurredAtMs:
+        this.clock.nowMilliseconds(),
+      connectionLimit:
+        DEFAULT_INBOX_POLICY
+          .liveConnectionLimit,
+    })
+  }
+
+  webSocketMessage(
+    socket: WebSocket,
+  ): void {
+    this.liveSessions
+      .rejectMessage(socket)
+  }
+
+  webSocketClose(
+    socket: WebSocket,
+  ): void {
+    this.liveSessions
+      .completeClose(socket)
+  }
+
+  /**
+   * The capture is already stored, so a live delivery problem must never
+   * turn into a failed webhook response.
+   */
+  private publishCapture(
+    sequence: number,
+    occurredAtMs: number,
+  ): void {
+    try {
+      const capture =
+        this.repository
+          .listCaptureSummaries({
+            before: sequence + 1,
+            limit: 1,
+          })
+          .captures[0]
+
+      if (capture !== undefined) {
+        this.liveSessions
+          .publishRequestCreated({
+            capture:
+              toCaptureSummary(capture),
+            occurredAtMs,
+          })
+      }
+    } catch {
+      // Dashboards recover missed captures when they next reconnect.
+    }
   }
 }

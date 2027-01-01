@@ -26,6 +26,10 @@ import type {
 } from '../src/inbox-object/reqbug-inbox.js'
 
 import {
+  EXPIRY_WARNING_LEAD_MS,
+} from '../src/inbox-object/runtime-adapters.js'
+
+import {
   WebCryptoTokenDigestService,
 } from '../src/platform/crypto.js'
 
@@ -119,7 +123,8 @@ describe('POST /api/v1/inboxes', () => {
           await state.storage
             .getAlarm(),
         ).toBe(
-          Date.parse(expiresAt),
+          Date.parse(expiresAt) -
+            EXPIRY_WARNING_LEAD_MS,
         )
       },
     )
