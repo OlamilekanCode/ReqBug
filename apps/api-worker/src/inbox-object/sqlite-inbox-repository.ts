@@ -117,31 +117,36 @@ export class SqliteInboxRepository
   readonly sql:
     SqlStorage
 
-  private schemaInitialized = false
-
   constructor(
     storage: DurableObjectStorage,
   ) {
     this.storage = storage
     this.sql = storage.sql
-
-    this.ensureSchema()
   }
 
-  private ensureSchema(): void {
-    if (this.schemaInitialized) {
-      return
-    }
-
-    initializeInboxSchema(this.sql)
-
-    this.schemaInitialized = true
+  /**
+   * Only creating an inbox writes its tables. Anyone can address an inbox
+   * that does not exist, and that must not leave storage behind.
+   */
+  private hasSchema(): boolean {
+    return this.sql
+      .exec(`
+        SELECT 1
+        FROM sqlite_master
+        WHERE
+          type = 'table' AND
+          name = 'inbox_meta'
+      `)
+      .toArray()
+      .length > 0
   }
 
   private findMetaRow(
     inboxId?: string,
   ): InboxMetaRow | undefined {
-    this.ensureSchema()
+    if (!this.hasSchema()) {
+      return undefined
+    }
 
     const inboxIdFilter =
       inboxId ?? null
@@ -177,7 +182,7 @@ export class SqliteInboxRepository
   async create(
     inbox: StoredInbox,
   ): Promise<void> {
-    this.ensureSchema()
+    initializeInboxSchema(this.sql)
 
     if (!isValidStoredInboxState(inbox)) {
       throw new InboxCoreError(
@@ -253,8 +258,6 @@ export class SqliteInboxRepository
   async insertCapture(
     input: StoredCaptureInput,
   ): Promise<CapturePersistenceResult> {
-    this.ensureSchema()
-
     const {
       source,
       deliveryId,
@@ -416,8 +419,6 @@ export class SqliteInboxRepository
     readonly before: number | null
     readonly limit: number
   }): StoredCaptureSummaryPage {
-    this.ensureSchema()
-
     if (
       !Number.isInteger(limit) ||
       limit < 1 ||
@@ -548,8 +549,6 @@ export class SqliteInboxRepository
     findCaptureDetail(
     requestId: string,
   ): StoredCaptureDetail | null {
-    this.ensureSchema()
-
     const row =
       this.sql
         .exec<CaptureDetailRow>(
@@ -618,8 +617,6 @@ export class SqliteInboxRepository
   findCaptureBody(
     requestId: string,
   ): StoredCaptureBody | null {
-    this.ensureSchema()
-
     const row =
       this.sql
         .exec<CaptureBodyRow>(
@@ -647,8 +644,6 @@ export class SqliteInboxRepository
   ): Promise<{
     clearedRequestCount: number
   }> {
-    this.ensureSchema()
-
     return this.storage
       .transactionSync(() => {
         const row = this.sql
@@ -736,8 +731,6 @@ export class SqliteInboxRepository
     readonly nowMs: number
     readonly unexpiredLimit: number
   }): Promise<LiveTicketIssueResult> {
-    this.ensureSchema()
-
     if (
       !isValidTokenDigest(ticketHash) ||
       !isValidTimestamp(expiresAtMs) ||
@@ -816,8 +809,6 @@ export class SqliteInboxRepository
     readonly ticketHash: Uint8Array
     readonly nowMs: number
   }): Promise<LiveTicketConsumeResult> {
-    this.ensureSchema()
-
     if (
       !isValidTokenDigest(ticketHash) ||
       !isValidTimestamp(nowMs)
@@ -887,7 +878,5 @@ export class SqliteInboxRepository
     }
 
     await this.storage.deleteAll()
-
-    this.schemaInitialized = false
   }
 }

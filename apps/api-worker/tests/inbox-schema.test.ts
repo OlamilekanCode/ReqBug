@@ -16,6 +16,10 @@ import type {
   ReqBugInbox,
 } from '../src/inbox-object/reqbug-inbox.js'
 
+import {
+  initializeInboxSchema,
+} from '../src/inbox-object/schema.js'
+
 type TableNameRow = {
   name: string
 } & Record<
@@ -39,6 +43,10 @@ describe('ReqBugInbox SQLite schema', () => {
         _instance: ReqBugInbox,
         state,
       ) => {
+        initializeInboxSchema(
+          state.storage.sql,
+        )
+
         const tableNames =
           state.storage.sql
             .exec<TableNameRow>(`
@@ -72,6 +80,10 @@ describe('ReqBugInbox SQLite schema', () => {
         _instance: ReqBugInbox,
         state,
       ) => {
+        initializeInboxSchema(
+          state.storage.sql,
+        )
+
         expect(() => {
           state.storage.sql
             .exec(
@@ -125,6 +137,10 @@ describe('ReqBugInbox SQLite schema', () => {
         _instance: ReqBugInbox,
         state,
       ) => {
+        initializeInboxSchema(
+          state.storage.sql,
+        )
+
         expect(() => {
           state.storage.sql
             .exec(
