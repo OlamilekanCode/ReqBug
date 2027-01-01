@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-import { createInbox } from '../inbox-client'
+import { ApiError, createInbox } from '../inbox-client'
 
 interface CreateInboxProps {
   readonly onCreated: (dashboardUrl: string, ingestUrl: string) => void
@@ -17,8 +17,12 @@ export function CreateInbox({ onCreated }: CreateInboxProps) {
     try {
       const inbox = await createInbox()
       onCreated(inbox.dashboardUrl, inbox.ingestUrl)
-    } catch {
-      setError('The inbox could not be created. Try again.')
+    } catch (error) {
+      setError(
+        error instanceof ApiError && error.status === 429
+          ? error.message
+          : 'The inbox could not be created. Try again.',
+      )
       setCreating(false)
     }
   }

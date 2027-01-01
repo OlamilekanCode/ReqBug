@@ -27,6 +27,10 @@ import {
 } from '../http/responses.js'
 
 import {
+  getClientNetwork,
+} from '../platform/client-network.js'
+
+import {
   WebCryptoSecureValueGenerator,
 } from '../platform/crypto.js'
 
@@ -36,6 +40,29 @@ export function registerInboxRoutes(
   app.post(
     '/api/v1/inboxes',
     async (context) => {
+      const { success } =
+        await context.env
+          .INBOX_CREATION_LIMITER
+          .limit({
+            key: getClientNetwork(
+              context.req.header(
+                'cf-connecting-ip',
+              ) ?? 'unknown',
+            ),
+          })
+
+      if (!success) {
+        return captureError(
+          context.req.method,
+          429,
+          'INBOX_CREATION_LIMITED',
+          'Too many inboxes were created from your network. Try again in a minute.',
+          {
+            'Retry-After': '60',
+          },
+        )
+      }
+
       const values =
         new WebCryptoSecureValueGenerator()
 

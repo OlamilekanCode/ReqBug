@@ -18,6 +18,11 @@ export async function createTestInbox() {
         'https://reqbug.test/api/v1/inboxes',
         {
           method: 'POST',
+          headers: {
+            // A new network each time keeps tests clear of the limit.
+            'cf-connecting-ip':
+              crypto.randomUUID(),
+          },
         },
       ),
     )
