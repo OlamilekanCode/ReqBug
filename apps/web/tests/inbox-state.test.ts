@@ -39,7 +39,7 @@ function capture(sequence: number): CaptureSummary {
     deliveryId: null,
     eventId: null,
     retry: {
-      groupKey: 'key',
+      groupKey: `key-${sequence}`,
       classification: 'unique',
       attempt: 1,
       groupSize: 1,
@@ -93,6 +93,40 @@ describe('inboxReducer', () => {
     const state = reduce(syncStarted, created(3), synced(2, 1))
 
     expect(sequences(state)).toEqual([3, 2, 1])
+  })
+
+  it('updates earlier captures when a repeat arrives', () => {
+    const repeat = (sequence: number, attempt: number): CaptureSummary => ({
+      ...capture(sequence),
+      retry: {
+        groupKey: 'repeated',
+        classification: attempt === 1 ? 'unique' : 'definite',
+        attempt,
+        groupSize: attempt,
+      },
+    })
+    const announce = (data: CaptureSummary) =>
+      live({ type: 'request.created', data })
+
+    const state = reduce(
+      syncStarted,
+      announce(repeat(1, 1)),
+      announce(capture(2)),
+      announce(repeat(3, 2)),
+      synced(),
+    )
+
+    expect(
+      state.captures.map(({ retry }) => [
+        retry.classification,
+        retry.attempt,
+        retry.groupSize,
+      ]),
+    ).toEqual([
+      ['definite', 2, 2],
+      ['unique', 1, 1],
+      ['definite', 1, 2],
+    ])
   })
 
   it('drops captures that were cleared while disconnected', () => {

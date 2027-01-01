@@ -1,5 +1,6 @@
 import type { CaptureSummary } from '@reqbug/contracts'
 
+import { describeCapture } from '../capture-labels'
 import { formatBytes, formatTime } from '../format'
 
 interface RequestListProps {
@@ -40,6 +41,9 @@ export function RequestList({
                 #{capture.sequence} · {formatTime(capture.receivedAt)} ·{' '}
                 {formatBytes(capture.bodyBytes)}
               </span>
+              {describeCapture(capture) !== null && (
+                <span className="muted">{describeCapture(capture)}</span>
+              )}
             </button>
           </li>
         ))}

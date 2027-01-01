@@ -19,6 +19,8 @@ export const CAPTURE_SOURCE_KINDS = [
 
 export const CaptureSourceKindSchema = z.enum(CAPTURE_SOURCE_KINDS)
 
+export type CaptureSourceKind = z.infer<typeof CaptureSourceKindSchema>
+
 export const SOURCE_CONFIDENCE_LEVELS = [
   'high',
   'medium',
@@ -83,6 +85,10 @@ export const RETRY_CLASSIFICATIONS = [
 export const RetryClassificationSchema = z.enum(
   RETRY_CLASSIFICATIONS,
 )
+
+export type RetryClassification = z.infer<
+  typeof RetryClassificationSchema
+>
 
 export const CaptureRetrySchema = z
   .object({
