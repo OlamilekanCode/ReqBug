@@ -33,7 +33,7 @@ export {
 const app =
   new Hono<AppEnvironment>()
 
-app.get('/', (context) => {
+app.get('/api/health', (context) => {
   return context.json({
     service: 'reqbug-api',
     status: 'ok',

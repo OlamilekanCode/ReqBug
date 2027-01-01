@@ -69,3 +69,6 @@ jobs:
           pnpm --filter @reqbug/web lint
           pnpm --filter @reqbug/web build
           pnpm --filter @reqbug/web test
+
+      - name: Verify deployment bundle
+        run: pnpm --filter @reqbug/api-worker run deploy --dry-run
