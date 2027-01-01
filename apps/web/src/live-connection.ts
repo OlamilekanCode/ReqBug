@@ -34,6 +34,14 @@ function parseEvent(data: unknown): LiveEvent | null {
   }
 }
 
+/** The server's last word on an inbox; the close that follows can lag. */
+function isFinalEvent(event: LiveEvent): boolean {
+  return (
+    event.type === 'inbox.deleted' ||
+    (event.type === 'session.error' && event.data.code === 'INBOX_GONE')
+  )
+}
+
 /**
  * Keeps one live connection open until the inbox ends or the returned
  * function is called. Every attempt opens a new socket with a new ticket.
@@ -139,6 +147,10 @@ export function connectLive({
         }
 
         onEvent(event)
+
+        if (isFinalEvent(event)) {
+          end()
+        }
       },
       { signal: listeners.signal },
     )

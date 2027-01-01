@@ -186,6 +186,30 @@ describe('connectLive', () => {
     expect(live.statuses.at(-1)).toBe('ended')
   })
 
+  it.each([
+    ['inbox.deleted', { deletedAt: '2027-01-01T11:00:00.000Z' }],
+    ['session.error', { code: 'INBOX_GONE', message: 'Expired.' }],
+  ])('ends on a final %s event without a close', async (type, data) => {
+    const live = connect()
+    await vi.advanceTimersByTimeAsync(0)
+    const socket = live.sockets[0]!
+    socket.receive(ready)
+    socket.receive(
+      JSON.stringify({
+        version: 1,
+        type,
+        occurredAt: '2027-01-01T11:00:00.000Z',
+        data,
+      }),
+    )
+    await vi.runAllTimersAsync()
+
+    expect(live.sockets).toHaveLength(1)
+    expect(socket.readyState).toBe(WebSocket.CLOSED)
+    expect(live.events.at(-1)?.type).toBe(type)
+    expect(live.statuses.at(-1)).toBe('ended')
+  })
+
   it('reconnects when a heartbeat goes unanswered', async () => {
     const live = connect()
     await vi.advanceTimersByTimeAsync(0)

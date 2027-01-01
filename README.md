@@ -31,7 +31,7 @@ Inboxes can be created, receive webhooks, and be inspected live in the React das
 | GitHub Actions CI | Complete |
 | Deployment | Planned |
 
-The repository currently contains **281 passing Vitest tests** across the contracts, core, signatures, API Worker, and web packages.
+The repository currently contains **283 passing Vitest tests** across the contracts, core, signatures, API Worker, and web packages.
 
 ## Why ReqBug?
 
