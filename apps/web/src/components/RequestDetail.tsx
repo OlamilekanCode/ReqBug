@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { describeDelivery } from '../capture-labels'
 import { formatBytes, formatTime } from '../format'
 import type { InboxClient } from '../inbox-client'
+import { LocalReplay } from './LocalReplay'
 import { RequestBody } from './RequestBody'
 import { SignatureCheck } from './SignatureCheck'
 
@@ -79,6 +80,7 @@ export function RequestDetail({ client, requestId }: RequestDetailProps) {
       <FieldTable title="Query" fields={detail.query} />
       <FieldTable title="Headers" fields={detail.headers} />
       <SignatureCheck client={client} detail={detail} />
+      <LocalReplay client={client} detail={detail} />
     </article>
   )
 }

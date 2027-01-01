@@ -8,4 +8,5 @@ React dashboard for creating a webhook inbox and inspecting its requests live. S
 | `src/live-connection.ts` | WebSocket lifecycle: tickets, heartbeats, reconnecting |
 | `src/inbox-state.ts` | Merges fetched captures with live events |
 | `src/signature-check.ts` | Provider detection and verification |
+| `src/replay.ts` | Local `curl` and `.http` replays |
 | `src/components/` | Views |

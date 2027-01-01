@@ -3,6 +3,7 @@ import { useState } from 'react'
 
 import { formatJson } from '../format'
 import type { InboxClient } from '../inbox-client'
+import { saveFile } from '../save-file'
 
 interface RequestBodyProps {
   readonly client: InboxClient
@@ -19,18 +20,7 @@ export function RequestBody({ client, detail }: RequestBodyProps) {
     setDownloadFailed(false)
 
     try {
-      // A generic type keeps the browser from ever rendering captured HTML.
-      const url = URL.createObjectURL(
-        new Blob([await client.readBody(id)], {
-          type: 'application/octet-stream',
-        }),
-      )
-      const link = document.createElement('a')
-
-      link.href = url
-      link.download = `${id}.bin`
-      link.click()
-      URL.revokeObjectURL(url)
+      saveFile(`${id}.bin`, await client.readBody(id))
     } catch {
       setDownloadFailed(true)
     }
