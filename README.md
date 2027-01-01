@@ -124,6 +124,7 @@ The provider catalog also records algorithms, encodings, expected headers, fresh
 | Limit | Value |
 |---|---:|
 | Inbox lifetime | 24 hours |
+| Inboxes created per network | About 10 per minute |
 | Lifetime captures per inbox | 50 |
 | Maximum request body | 256 KiB |
 | Maximum captured headers | 100 |
@@ -197,6 +198,8 @@ The response contains:
 - The inbox capture and body-size limits
 
 The raw capabilities are returned only during creation. The backend stores their SHA-256 digests.
+
+A network can create about 10 inboxes per minute. Further requests receive `429` with a `Retry-After` header.
 
 ### Read inbox metadata and captures
 
