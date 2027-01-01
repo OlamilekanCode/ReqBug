@@ -1,8 +1,14 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "reqbug-api",
+  "name": "reqbug",
   "main": "src/index.ts",
   "compatibility_date": "2026-07-20",
+
+  "assets": {
+    "directory": "../web/dist",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*", "/h/*"]
+  },
 
   "durable_objects": {
     "bindings": [

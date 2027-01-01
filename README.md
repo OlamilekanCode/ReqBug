@@ -114,6 +114,7 @@ The provider catalog also records algorithms, encodings, expected headers, fresh
 - Provider, delivery ID, and repeat position for each request
 - Body, query, and header inspection, with JSON indented but never re-encoded
 - Exact body download
+- Served by the API Worker under a strict Content Security Policy
 - Signature verification that keeps the secret in the browser
 - Local `curl` and `.http` replay generation
 - Inbox clearing and deletion
@@ -298,6 +299,8 @@ pnpm --filter @reqbug/web dev
 
 Then open <http://localhost:5173>. The Vite server proxies API and webhook routes to the Worker, so both share one origin.
 
+The Worker also serves a production build of the dashboard at <http://localhost:8787>, as it does when deployed.
+
 ### Verify the implemented packages
 
 ```bash
@@ -317,6 +320,15 @@ pnpm --filter @reqbug/web lint
 pnpm --filter @reqbug/web build
 pnpm --filter @reqbug/web test
 ```
+
+### Deploy
+
+```bash
+pnpm --filter @reqbug/api-worker exec wrangler login
+pnpm --filter @reqbug/api-worker run deploy
+```
+
+This builds the dashboard and publishes it with the API as one Worker. Keep `run`, because `pnpm deploy` is a different built-in command.
 
 ## Technology
 
