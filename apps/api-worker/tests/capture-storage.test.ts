@@ -377,8 +377,20 @@ describe('ReqBugInbox capture storage', () => {
             new Uint8Array(),
           bodySha256:
             new Uint8Array(32),
-          retryGroupKey:
-            'fingerprint:test',
+          identity: {
+            source: {
+              kind: 'unknown' as const,
+              confidence: null,
+              evidence: [],
+            },
+            deliveryId: null,
+            eventId: null,
+          },
+          retryGroup: {
+            key: 'fingerprint:test',
+            repeatClassification:
+              'probable' as const,
+          },
         }
 
         await expect(

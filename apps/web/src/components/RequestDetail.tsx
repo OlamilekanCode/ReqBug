@@ -1,6 +1,7 @@
 import type { CaptureDetail } from '@reqbug/contracts'
 import { useEffect, useState } from 'react'
 
+import { describeDelivery } from '../capture-labels'
 import { formatBytes, formatTime } from '../format'
 import type { InboxClient } from '../inbox-client'
 import { RequestBody } from './RequestBody'
@@ -17,6 +18,10 @@ interface FieldTableProps {
 }
 
 function FieldTable({ title, fields }: FieldTableProps) {
+  if (fields.length === 0) {
+    return null
+  }
+
   return (
     <section>
       <h2>{title}</h2>
@@ -70,9 +75,8 @@ export function RequestDetail({ client, requestId }: RequestDetailProps) {
       </p>
 
       <RequestBody client={client} detail={detail} />
-      {detail.query.length > 0 && (
-        <FieldTable title="Query" fields={detail.query} />
-      )}
+      <FieldTable title="Delivery" fields={describeDelivery(detail)} />
+      <FieldTable title="Query" fields={detail.query} />
       <FieldTable title="Headers" fields={detail.headers} />
       <SignatureCheck client={client} detail={detail} />
     </article>

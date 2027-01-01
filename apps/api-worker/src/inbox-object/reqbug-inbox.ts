@@ -19,6 +19,10 @@ import {
 } from 'cloudflare:workers'
 
 import {
+  identifyDelivery,
+} from '../capture/identify-delivery.js'
+
+import {
   captureError,
 } from '../http/responses.js'
 
@@ -30,7 +34,7 @@ import {
 
 import {
   createCaptureBodyView,
-  createRetryGroupKey,
+  createRetryGroup,
 } from './capture-derived.js'
 
 import {
@@ -539,10 +543,14 @@ export class ReqBugInbox
         capture.body,
       )
 
-    const retryGroupKey =
-      await createRetryGroupKey(
+    const identity =
+      identifyDelivery(capture)
+
+    const retryGroup =
+      await createRetryGroup(
         capture,
         bodySha256,
+        identity,
       )
 
     const requestId =
@@ -562,7 +570,8 @@ export class ReqBugInbox
             capture.contentType,
           body: capture.body,
           bodySha256,
-          retryGroupKey,
+          identity,
+          retryGroup,
         })
 
     if (!persistence.stored) {

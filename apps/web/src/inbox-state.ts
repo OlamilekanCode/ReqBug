@@ -1,4 +1,5 @@
 import type {
+  CaptureRetry,
   CaptureSummary,
   InboxMetadataResponse,
   LiveEvent,
@@ -42,15 +43,33 @@ export const initialInboxState: InboxState = {
 }
 
 function mergeCaptures(
-  ...groups: readonly (readonly CaptureSummary[])[]
+  ...lists: readonly (readonly CaptureSummary[])[]
 ): readonly CaptureSummary[] {
   const bySequence = new Map(
-    groups.flat().map((capture) => [capture.sequence, capture]),
+    lists.flat().map((capture) => [capture.sequence, capture]),
   )
-
-  return [...bySequence.values()].sort(
+  const captures = [...bySequence.values()].sort(
     (left, right) => right.sequence - left.sequence,
   )
+
+  // Only the newest capture of a repeat group knows the group's full size.
+  const newestRetries = new Map<string, CaptureRetry>()
+
+  for (const { retry } of captures) {
+    if (!newestRetries.has(retry.groupKey)) {
+      newestRetries.set(retry.groupKey, retry)
+    }
+  }
+
+  return captures.map((capture) => {
+    const { classification, groupSize } =
+      newestRetries.get(capture.retry.groupKey) ?? capture.retry
+
+    return {
+      ...capture,
+      retry: { ...capture.retry, classification, groupSize },
+    }
+  })
 }
 
 function applyEvent(state: InboxState, event: LiveEvent): InboxState {

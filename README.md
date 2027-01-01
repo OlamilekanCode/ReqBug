@@ -31,7 +31,7 @@ Inboxes can be created, receive webhooks, and be inspected live in the React das
 | GitHub Actions CI | Complete |
 | Deployment | Planned |
 
-The repository currently contains **283 passing Vitest tests** across the contracts, core, signatures, API Worker, and web packages.
+The repository contains Vitest tests across the contracts, core, signatures, API Worker, and web packages.
 
 ## Why ReqBug?
 
@@ -102,12 +102,15 @@ The provider catalog also records algorithms, encodings, expected headers, fresh
 - Live events for captures, clears, upcoming expiry, and deletion
 - Bounded streaming request-body capture
 - Exact body-byte and SHA-256 preservation
+- Provider detection and delivery-ID extraction from request headers
+- Definite repeats matched by provider ID, probable repeats by identical content
 - Atomic capture insertion and quota advancement
 - Provider-facing 200, 404, 405, 410, 413, 414, 429, 431, and 503 responses
 
 ### Inspection dashboard
 
 - Live request list that recovers missed captures after reconnecting
+- Provider, delivery ID, and repeat position for each request
 - Body, query, and header inspection, with JSON indented but never re-encoded
 - Exact body download
 - Signature verification that keeps the secret in the browser

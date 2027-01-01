@@ -19,6 +19,14 @@ import {
   type StoredInbox,
 } from '@reqbug/core'
 
+import type {
+  DeliveryIdentity,
+} from '../capture/identify-delivery.js'
+
+import type {
+  RetryGroup,
+} from './capture-derived.js'
+
 import {
   initializeInboxSchema,
 } from './schema.js'
@@ -63,7 +71,8 @@ export interface StoredCaptureInput {
   readonly contentType: string | null
   readonly body: Uint8Array
   readonly bodySha256: Uint8Array
-  readonly retryGroupKey: string
+  readonly identity: DeliveryIdentity
+  readonly retryGroup: RetryGroup
 }
 
 export type CapturePersistenceFailureReason =
@@ -246,6 +255,12 @@ export class SqliteInboxRepository
   ): Promise<CapturePersistenceResult> {
     this.ensureSchema()
 
+    const {
+      source,
+      deliveryId,
+      eventId,
+    } = input.identity
+
     return this.storage
       .transactionSync(() => {
         const row =
@@ -315,11 +330,11 @@ export class SqliteInboxRepository
               ?,
               ?,
               ?,
-              NULL,
-              NULL,
-              '[]',
-              NULL,
-              NULL,
+              ?,
+              ?,
+              ?,
+              ?,
+              ?,
               ?,
               'unique'
             )
@@ -337,7 +352,32 @@ export class SqliteInboxRepository
           input.bodySha256
             .slice()
             .buffer,
-          input.retryGroupKey,
+          source.kind === 'unknown'
+            ? null
+            : source.kind,
+          source.confidence,
+          JSON.stringify(source.evidence),
+          deliveryId,
+          eventId,
+          input.retryGroup.key,
+        )
+
+        // A repeat also reclassifies the captures it repeats.
+        this.sql.exec(
+          `
+            UPDATE captured_requests
+            SET retry_classification = ?1
+            WHERE
+              retry_group_key = ?2 AND
+              (
+                SELECT count(*)
+                FROM captured_requests
+                WHERE retry_group_key = ?2
+              ) > 1
+          `,
+          input.retryGroup
+            .repeatClassification,
+          input.retryGroup.key,
         )
 
         this.sql.exec(
