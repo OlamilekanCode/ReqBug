@@ -10,7 +10,7 @@ ReqBug gives developers a temporary HTTPS inbox for inspecting webhook requests,
 
 ReqBug is under active development and is not yet deployed for public use.
 
-Inboxes can be created, receive webhooks, and be inspected live in the React dashboard, including signature verification in the browser. Replay-pack generation and deployment are the next product milestones.
+Inboxes can be created, receive webhooks, and be inspected live in the React dashboard, including signature verification in the browser. Captured requests can be replayed locally with a generated `curl` command or `.http` file. Deployment is the next product milestone.
 
 ### Current progress
 
@@ -27,7 +27,7 @@ Inboxes can be created, receive webhooks, and be inspected live in the React das
 | Secure live-ticket issuance | Complete |
 | Live request updates | Complete |
 | React inspection dashboard | Complete |
-| Replay-pack generation | Planned |
+| Local replay generation | Complete |
 | GitHub Actions CI | Complete |
 | Deployment | Planned |
 
@@ -111,6 +111,7 @@ The provider catalog also records algorithms, encodings, expected headers, fresh
 - Body, query, and header inspection, with JSON indented but never re-encoded
 - Exact body download
 - Signature verification that keeps the secret in the browser
+- Local `curl` and `.http` replay generation
 - Inbox clearing and deletion
 
 ## MVP limits
