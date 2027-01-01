@@ -79,6 +79,20 @@ export const SIGNATURE_PROVIDERS = [
   {
     id: 'paystack',
     displayName: 'Paystack',
+    signatureHeader: 'paystack-signature',
+    algorithm: 'HMAC-SHA512',
+    encoding: 'timestamped-hex',
+    secretLabel: 'Webhook signing secret',
+    secretSensitivity: 'webhook-secret',
+    freshnessProtection: 'signed-timestamp',
+    deduplicationHeader: null,
+    documentationUrl:
+      'https://paystack.com/docs/payments/webhooks/',
+    warning: null,
+  },
+  {
+    id: 'paystack-legacy',
+    displayName: 'Paystack (legacy)',
     signatureHeader: 'x-paystack-signature',
     algorithm: 'HMAC-SHA512',
     encoding: 'hex',

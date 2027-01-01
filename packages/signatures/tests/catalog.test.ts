@@ -15,6 +15,7 @@ describe('SIGNATURE_PROVIDERS', () => {
       'stripe',
       'shopify',
       'paystack',
+      'paystack-legacy',
       'flutterwave',
       'generic-hmac-sha256',
     ])
@@ -38,16 +39,18 @@ describe('SIGNATURE_PROVIDERS', () => {
     }
   })
 
-  it('marks Stripe as having signed timestamp protection', () => {
-    const stripe = getSignatureProviderMetadata('stripe')
+  it.each(['stripe', 'paystack'] as const)(
+    'marks %s as having signed timestamp protection',
+    (id) => {
+      expect(
+        getSignatureProviderMetadata(id).freshnessProtection,
+      ).toBe('signed-timestamp')
+    },
+  )
 
-    expect(stripe.freshnessProtection).toBe(
-      'signed-timestamp',
-    )
-  })
-
-  it('marks Paystack as requiring an API secret', () => {
-    const paystack = getSignatureProviderMetadata('paystack')
+  it('marks legacy Paystack as requiring an API secret', () => {
+    const paystack =
+      getSignatureProviderMetadata('paystack-legacy')
 
     expect(paystack.secretSensitivity).toBe('api-secret')
     expect(paystack.warning).not.toBeNull()

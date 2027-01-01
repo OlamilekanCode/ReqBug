@@ -64,7 +64,8 @@ Browser-safe verification is implemented for:
 - GitHub
 - Stripe timestamped signatures
 - Shopify
-- Paystack
+- Paystack timestamped signatures
+- Legacy Paystack signatures
 - Current Flutterwave HMAC webhooks
 - Configurable generic HMAC-SHA256 webhooks
 
