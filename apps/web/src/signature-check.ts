@@ -4,6 +4,7 @@ import {
   verifyFlutterwaveSignature,
   verifyGenericHmacSha256Signature,
   verifyGitHubSignature,
+  verifyPaystackLegacySignature,
   verifyPaystackSignature,
   verifyShopifySignature,
   verifyStripeSignature,
@@ -70,23 +71,27 @@ export function checkSignature({
     payload,
     signatureHeader: findHeader(headers, provider?.signatureHeader ?? null),
   }
+  // Judge freshness at delivery, not at the time of inspection.
+  const timestampedInput = {
+    ...input,
+    currentTimeSeconds: Math.floor(Date.parse(receivedAt) / 1000),
+  }
 
   switch (providerId) {
     case 'github':
       return verifyGitHubSignature(input)
 
     case 'stripe':
-      // Judge freshness at delivery, not at the time of inspection.
-      return verifyStripeSignature({
-        ...input,
-        currentTimeSeconds: Math.floor(Date.parse(receivedAt) / 1000),
-      })
+      return verifyStripeSignature(timestampedInput)
 
     case 'shopify':
       return verifyShopifySignature(input)
 
     case 'paystack':
-      return verifyPaystackSignature(input)
+      return verifyPaystackSignature(timestampedInput)
+
+    case 'paystack-legacy':
+      return verifyPaystackLegacySignature(input)
 
     case 'flutterwave':
       return verifyFlutterwaveSignature(input)

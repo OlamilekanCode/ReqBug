@@ -36,11 +36,19 @@ export {
 } from './providers/shopify.js'
 
 export {
+  DEFAULT_PAYSTACK_TOLERANCE_SECONDS,
   verifyPaystackSignature,
   type PaystackSignatureFailureReason,
   type PaystackSignatureVerificationResult,
   type VerifyPaystackSignatureInput,
 } from './providers/paystack.js'
+
+export {
+  verifyPaystackLegacySignature,
+  type PaystackLegacySignatureFailureReason,
+  type PaystackLegacySignatureVerificationResult,
+  type VerifyPaystackLegacySignatureInput,
+} from './providers/paystack-legacy.js'
 
 export {
   verifyFlutterwaveSignature,

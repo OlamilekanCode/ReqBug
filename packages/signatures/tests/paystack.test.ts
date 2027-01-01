@@ -4,95 +4,119 @@ import { verifyPaystackSignature } from '../src/providers/paystack.js'
 
 const encoder = new TextEncoder()
 
-const secret = 'paystack_test_secret'
+const secret = 'whsec_test_secret'
+const timestamp = 1_700_000_000
 
 const payload = encoder.encode(
   '{"event":"charge.success","data":{"reference":"reqbug-001"}}',
 )
 
+// Generated with: openssl dgst -sha512 -hmac <secret>
 const validSignature =
-  'd96251c1f6159a5b46826feefab432b8' +
-  '517c7caf704b4f04acb6b938ee1a6614' +
-  '3cf25913cc20f72736b87093dc705235' +
-  '2e4e2379eb05535091d363cc81a8ec18'
+  '44f102d86f9f03b9cb9308cd5c5a3676' +
+  'e71ab5093aa6d4e5463b1ee380cf31aa' +
+  'a4c9252111a838f49789f5381967ef54' +
+  'bcf7974f7aaa6ed4abbcefe5a323335c'
+
+const otherSignature = '0'.repeat(128)
+
+function verify(
+  signatureHeader: string | null,
+  overrides: Partial<
+    Parameters<typeof verifyPaystackSignature>[0]
+  > = {},
+) {
+  return verifyPaystackSignature({
+    secret,
+    payload,
+    signatureHeader,
+    currentTimeSeconds: timestamp,
+    ...overrides,
+  })
+}
 
 describe('verifyPaystackSignature', () => {
-  it('accepts a valid Paystack signature', async () => {
-    const result = await verifyPaystackSignature({
-      secret,
-      payload,
-      signatureHeader: validSignature,
-    })
-
-    expect(result).toEqual({
+  it.each([
+    ['a key ID', `t=${timestamp},v1=whk_1:${validSignature}`],
+    ['no key ID', `t=${timestamp},v1=${validSignature}`],
+    [
+      'two secrets during a rotation',
+      `t=${timestamp},v1=whk_1:${otherSignature},v1=whk_2:${validSignature}`,
+    ],
+    [
+      'unknown fields',
+      `t=${timestamp}, v2=later, v1=whk_1:${validSignature}`,
+    ],
+  ])('accepts a signature with %s', async (_, header) => {
+    expect(await verify(header)).toEqual({
       verified: true,
+      timestamp,
+      ageSeconds: 0,
     })
   })
 
-  it('rejects an altered payload', async () => {
-    const result = await verifyPaystackSignature({
-      secret,
-      payload: encoder.encode(
-        '{"event":"charge.failed","data":{"reference":"reqbug-001"}}',
-      ),
-      signatureHeader: validSignature,
-    })
+  const validHeader = `t=${timestamp},v1=whk_1:${validSignature}`
 
-    expect(result).toEqual({
+  it.each([
+    ['payload', validHeader, { payload: encoder.encode('{}') }],
+    ['secret', validHeader, { secret: 'whsec_other' }],
+    [
+      'timestamp',
+      validHeader.replace(`${timestamp}`, `${timestamp + 1}`),
+      {},
+    ],
+  ])('rejects an altered %s', async (_, header, overrides) => {
+    expect(await verify(header, overrides)).toEqual({
       verified: false,
       reason: 'signature-mismatch',
     })
   })
 
-  it('reports a missing secret', async () => {
-    const result = await verifyPaystackSignature({
-      secret: '',
-      payload,
-      signatureHeader: validSignature,
-    })
+  it('accepts timestamps up to five minutes away', async () => {
+    for (const offset of [-300, 300]) {
+      expect(
+        await verify(validHeader, {
+          currentTimeSeconds: timestamp + offset,
+        }),
+      ).toMatchObject({ verified: true })
+    }
 
-    expect(result).toEqual({
+    for (const offset of [-301, 301]) {
+      expect(
+        await verify(validHeader, {
+          currentTimeSeconds: timestamp + offset,
+        }),
+      ).toEqual({
+        verified: false,
+        reason: 'timestamp-outside-tolerance',
+        timestamp,
+        ageSeconds: 301,
+      })
+    }
+  })
+
+  it.each([
+    ['a legacy signature', validSignature],
+    ['no timestamp', `v1=whk_1:${validSignature}`],
+    ['no signature', `t=${timestamp}`],
+    ['a short signature', `t=${timestamp},v1=whk_1:00`],
+    ['a repeated timestamp', `t=1,${validHeader}`],
+  ])('rejects a header with %s', async (_, header) => {
+    expect(await verify(header)).toEqual({
+      verified: false,
+      reason: 'invalid-signature-format',
+    })
+  })
+
+  it('reports a missing secret or signature', async () => {
+    expect(await verify(validHeader, { secret: '' })).toEqual({
       verified: false,
       reason: 'missing-secret',
     })
-  })
 
-  it('reports a missing signature', async () => {
-    const result = await verifyPaystackSignature({
-      secret,
-      payload,
-      signatureHeader: null,
-    })
-
-    expect(result).toEqual({
+    expect(await verify(null)).toEqual({
       verified: false,
       reason: 'missing-signature',
-    })
-  })
-
-  it('rejects non-hexadecimal signatures', async () => {
-    const result = await verifyPaystackSignature({
-      secret,
-      payload,
-      signatureHeader: 'z'.repeat(128),
-    })
-
-    expect(result).toEqual({
-      verified: false,
-      reason: 'invalid-signature-format',
-    })
-  })
-
-  it('rejects signatures with an incorrect length', async () => {
-    const result = await verifyPaystackSignature({
-      secret,
-      payload,
-      signatureHeader: '00',
-    })
-
-    expect(result).toEqual({
-      verified: false,
-      reason: 'invalid-signature-format',
     })
   })
 })
