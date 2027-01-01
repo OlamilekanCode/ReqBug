@@ -68,3 +68,4 @@ jobs:
         run: |
           pnpm --filter @reqbug/web lint
           pnpm --filter @reqbug/web build
+          pnpm --filter @reqbug/web test

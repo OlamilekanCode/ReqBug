@@ -10,7 +10,7 @@ ReqBug gives developers a temporary HTTPS inbox for inspecting webhook requests,
 
 ReqBug is under active development and is not yet deployed for public use.
 
-The backend foundation now includes secure inbox creation, authenticated exact-byte webhook ingestion, authenticated request-reading and lifecycle APIs, live request updates over WebSockets, and GitHub Actions CI. The React inspection dashboard is the next product milestone.
+Inboxes can be created, receive webhooks, and be inspected live in the React dashboard, including signature verification in the browser. Replay-pack generation and deployment are the next product milestones.
 
 ### Current progress
 
@@ -26,12 +26,12 @@ The backend foundation now includes secure inbox creation, authenticated exact-b
 | Authenticated request and lifecycle API | Complete |
 | Secure live-ticket issuance | Complete |
 | Live request updates | Complete |
-| React inspection dashboard | Planned |
+| React inspection dashboard | Complete |
 | Replay-pack generation | Planned |
 | GitHub Actions CI | Complete |
 | Deployment | Planned |
 
-The repository currently contains **244 passing Vitest tests** across the contracts, core, signatures, and API Worker packages.
+The repository currently contains **281 passing Vitest tests** across the contracts, core, signatures, API Worker, and web packages.
 
 ## Why ReqBug?
 
@@ -104,6 +104,14 @@ The provider catalog also records algorithms, encodings, expected headers, fresh
 - Exact body-byte and SHA-256 preservation
 - Atomic capture insertion and quota advancement
 - Provider-facing 200, 404, 405, 410, 413, 414, 429, 431, and 503 responses
+
+### Inspection dashboard
+
+- Live request list that recovers missed captures after reconnecting
+- Body, query, and header inspection, with JSON indented but never re-encoded
+- Exact body download
+- Signature verification that keeps the secret in the browser
+- Inbox clearing and deletion
 
 ## MVP limits
 
@@ -271,17 +279,19 @@ The MVP will not include:
 pnpm install
 ```
 
-### Start the API Worker
+### Run locally
+
+Start the API Worker and the web application in separate terminals:
 
 ```bash
 pnpm --filter @reqbug/api-worker dev
 ```
 
-### Start the web application
-
 ```bash
 pnpm --filter @reqbug/web dev
 ```
+
+Then open <http://localhost:5173>. The Vite server proxies API and webhook routes to the Worker, so both share one origin.
 
 ### Verify the implemented packages
 
@@ -297,6 +307,10 @@ pnpm --filter @reqbug/signatures test
 
 pnpm --filter @reqbug/api-worker typecheck
 pnpm --filter @reqbug/api-worker test
+
+pnpm --filter @reqbug/web lint
+pnpm --filter @reqbug/web build
+pnpm --filter @reqbug/web test
 ```
 
 ## Technology

@@ -1,0 +1,288 @@
+:root {
+  --text: light-dark(#1c1c1a, #e8e8e5);
+  --muted: light-dark(#63635e, #a0a09a);
+  --background: light-dark(#fff, #161615);
+  --surface: light-dark(#f5f5f3, #20201e);
+  --border: light-dark(#dededa, #353532);
+  --accent: light-dark(#0f766e, #5eead4);
+  --danger: light-dark(#b42318, #fda29b);
+  --mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+
+  color-scheme: light dark;
+  color: var(--text);
+  background: var(--background);
+  font: 14px/1.5 system-ui, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body,
+h1,
+h2,
+p,
+pre,
+ul {
+  margin: 0;
+}
+
+h1 {
+  font-size: 18px;
+}
+
+h2 {
+  font-size: 14px;
+}
+
+a {
+  color: var(--accent);
+}
+
+button,
+input,
+select {
+  padding: 5px 10px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: inherit;
+  background: var(--background);
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:hover:not(:disabled),
+button[aria-pressed='true'] {
+  background: var(--surface);
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+code,
+pre,
+table,
+.request-line,
+.detail h1 {
+  font-family: var(--mono);
+  font-size: 13px;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.error,
+button.danger {
+  color: var(--danger);
+}
+
+button.primary,
+button.primary:hover:not(:disabled) {
+  border-color: var(--accent);
+  color: var(--background);
+  background: var(--accent);
+}
+
+.create {
+  display: grid;
+  gap: 16px;
+  justify-items: start;
+  max-width: 440px;
+  margin: 20vh auto 0;
+  padding: 0 20px;
+}
+
+.inbox {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+}
+
+.inbox > header,
+.endpoint,
+.banner {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.brand {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.status,
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+
+.status {
+  color: var(--muted);
+}
+
+.actions {
+  gap: 8px;
+  margin-left: auto;
+}
+
+.live[data-status='live'] {
+  color: var(--accent);
+}
+
+.endpoint code {
+  overflow-wrap: anywhere;
+}
+
+.panes {
+  display: grid;
+  flex: 1;
+  grid-template-columns: 300px minmax(0, 1fr);
+  min-height: 0;
+}
+
+.empty {
+  grid-column: 1 / -1;
+  padding: 16px;
+}
+
+.requests {
+  overflow-y: auto;
+  border-right: 1px solid var(--border);
+}
+
+.requests ul {
+  padding: 0;
+  list-style: none;
+}
+
+.requests button {
+  display: grid;
+  width: 100%;
+  padding: 8px 16px;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  text-align: left;
+}
+
+.requests button:focus-visible {
+  outline-offset: -2px;
+}
+
+.requests button[aria-current='true'] {
+  background: var(--surface);
+}
+
+.request-line {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.detail {
+  overflow-y: auto;
+  padding: 16px;
+}
+
+.detail h1 {
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+.detail section {
+  display: grid;
+  gap: 8px;
+  margin-top: 24px;
+}
+
+.section-heading {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.section-heading h2 {
+  margin-right: auto;
+}
+
+pre {
+  overflow: auto;
+  max-height: 60vh;
+  padding: 12px;
+  border-radius: 4px;
+  background: var(--surface);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 4px 12px 4px 0;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+th {
+  width: 220px;
+  color: var(--muted);
+  font-weight: 400;
+}
+
+form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: end;
+}
+
+label {
+  display: grid;
+  gap: 4px;
+}
+
+@media (max-width: 760px) {
+  .inbox {
+    height: auto;
+  }
+
+  .actions {
+    margin-left: 0;
+  }
+
+  .panes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .requests {
+    max-height: 40vh;
+    border-right: 0;
+  }
+
+  th {
+    width: 40%;
+  }
+}
